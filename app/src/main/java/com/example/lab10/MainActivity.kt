@@ -58,6 +58,7 @@ class MainActivity : ComponentActivity() {
 @Composable
 fun SyncScreen(modifier: Modifier = Modifier, viewModel: NewsViewModel = viewModel()) {
     val status by viewModel.syncStatus.observeAsState("Ожидание...")
+    val progress by viewModel.syncProgress.observeAsState(0)
 
     Column(
         modifier = modifier
@@ -90,6 +91,13 @@ fun SyncScreen(modifier: Modifier = Modifier, viewModel: NewsViewModel = viewMod
                     textAlign = TextAlign.Center,
                     color = MaterialTheme.colorScheme.onSecondaryContainer
                 )
+                Spacer(modifier = Modifier.height(12.dp))
+                LinearProgressIndicator(
+                    progress = progress / 100f,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(6.dp)
+                )
             }
         }
 
@@ -111,10 +119,17 @@ fun SyncScreen(modifier: Modifier = Modifier, viewModel: NewsViewModel = viewMod
 
         SyncButton(
             text = "Запустить сейчас",
-            subtitle = "Разовая проверка (OneTimeWorkRequest)",
+        subtitle = "Цепочка: загрузка → обработка → сохранение",
             icon = Icons.Default.Refresh,
             onClick = { viewModel.runSingleSync() }
         )
+
+    SyncButton(
+        text = "Параллельная цепочка",
+        subtitle = "Две ветки обработки после загрузки",
+        icon = Icons.Default.Settings,
+        onClick = { viewModel.runParallelChain() }
+    )
 
         OutlinedButton(
             onClick = { viewModel.cancelSync() },
